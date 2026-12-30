@@ -1,0 +1,1 @@
+Save your videos in this folder as project-1.mp4, project-2.mp4, and so on. The names are set in projects.js.
