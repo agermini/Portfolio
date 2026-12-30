@@ -3,7 +3,7 @@
 
   The canvas is a grid of monospace cells. For each cell inside the globe we find
   the point on the sphere behind it, look up land or sea, light it, and pick a
-  character. Scrolling turns the globe. Everything is pure black or pure white.
+  character. Scrolling turns the globe. Land is green, sea is blue, Antarctica is light blue.
 */
 {
   /* ---- Things you may want to change ---- */
@@ -11,6 +11,9 @@
   const START_LONGITUDE = -30;     // what faces you at the top of the page
   const TILT = 18;                 // degrees the north pole leans toward you
   const LAND_CHARS = "-=+*oahkb#M@"; // shaded side to lit side
+
+  // Character colours: [sea, land, Antarctica]
+  const COLOURS = ["#4f8cff", "#3ddc6f", "#a8e6ff"];
 
   const canvas = document.getElementById("globe");
   const ctx = canvas.getContext("2d");
@@ -49,8 +52,8 @@
   const speckle = Float32Array.from({ length: MAP_W * MAP_H }, () => Math.random());
 
   /* ---- Page measurements, refreshed whenever the layout changes ---- */
-  let W, H, cw, ch, cols, rows, cells;
-  let lightBands = [], workTop = 1, contactTop = 1, contactH = 1, pageEnd = 1;
+  let W, H, cw, ch, cols, rows, cells, kinds;
+  let workTop = 1, contactTop = 1, contactH = 1;
 
   function measure() {
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -63,13 +66,13 @@
     cw = ctx.measureText("M".repeat(20)).width / 20;
     cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
     cells = new Uint8Array(cols * rows);
+    kinds = new Uint8Array(cols * rows); // 0 sea, 1 land, 2 Antarctica
 
     const y0 = scrollY;
     const box = (el) => { const r = el.getBoundingClientRect(); return [r.top + y0, r.bottom + y0]; };
-    lightBands = [...document.querySelectorAll("body > [data-tone=light]")].map(box);
     [workTop] = box(document.getElementById("work"));
     const [ct, cb] = box(document.getElementById("contact"));
-    contactTop = ct; contactH = cb - ct; pageEnd = cb;
+    contactTop = ct; contactH = cb - ct;
 
     // Each line of text gets a plain box that hides the characters behind it, so it stays readable.
     const boxes = [];
@@ -81,7 +84,6 @@
         if (!r.width) continue;
         const mid = (r.top + r.bottom) / 2 + y0, half = size * 0.5 + 5;
         const div = document.createElement("div");
-        div.dataset.tone = el.closest("[data-tone]").dataset.tone;
         div.style.cssText = `left:${r.left - 10}px;top:${mid - half}px;width:${r.width + 20}px;height:${half * 2}px`;
         boxes.push(div);
       }
@@ -124,6 +126,7 @@
         const mx = Math.floor((((lon + 180) % 360 + 360) % 360) * 2) % MAP_W;
         const my = Math.min(MAP_H - 1, Math.floor((90 - lat) * 2));
         const i = my * MAP_W + mx;
+        kinds[r * cols + c] = land[i] ? (lat < -60 ? 2 : 1) : 0;
         const light = Math.max(0, x * LX + y * LY + z * LZ);
         if (land[i]) {
           cells[r * cols + c] = FIRST_LAND + Math.min(LAND_CHARS.length - 1, Math.floor(light * LAND_CHARS.length));
@@ -134,19 +137,21 @@
       }
     }
 
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#fff";
+    // One line of text per colour for each row, with spaces where the other colours go.
+    const lines = [];
     for (let r = r0; r <= r1; r++) {
-      let line = "";
-      for (let c = 0; c < cols; c++) line += CHARS[cells[r * cols + c]];
-      ctx.fillText(line, 0, (r + 0.5) * ch);
+      const text = ["", "", ""], used = [false, false, false];
+      for (let c = 0; c < cols; c++) {
+        const cell = cells[r * cols + c], kind = kinds[r * cols + c];
+        for (let k = 0; k < 3; k++) text[k] += k === kind ? CHARS[cell] : " ";
+        if (cell) used[kind] = true;
+      }
+      text.forEach((t, k) => used[k] && lines.push([t, k, (r + 0.5) * ch]));
     }
-    // Flip black and white wherever a light section is on screen.
-    ctx.globalCompositeOperation = "difference";
-    for (const [t, btm] of lightBands) {
-      const y1 = Math.max(0, Math.round(t - top)), y2 = Math.min(H, Math.round(btm - top) + (btm >= pageEnd - 2 ? H : 0));
-      if (y2 > y1) ctx.fillRect(0, y1, W, y2 - y1);
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    for (const [t, k, y] of lines) {
+      ctx.fillStyle = COLOURS[k];
+      ctx.fillText(t, 0, y);
     }
   }
 
@@ -172,6 +177,5 @@
   const watcher = new ResizeObserver(refresh);
   watcher.observe(document.body);
   document.fonts?.ready.then(refresh);
-  document.documentElement.classList.add("globe-on");
   refresh();
 }

@@ -1,24 +1,18 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-:root { --side: max(5vw, 20px); color-scheme: only light; }
-html { background: #fff; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+:root { --side: max(5vw, 20px); color-scheme: only dark; }
+html { background: #000; color: #fff; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 17px/1.5 Geologica, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a { color: inherit; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
 
-/* The globe sits behind everything and paints both black and white itself. */
+/* The globe sits behind everything and paints its own black ground. */
 #globe { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
 
 /* Plain boxes between the globe and the text, placed by globe.js. */
 .clearings { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; }
-.clearings div { position: absolute; background: #000; }
-.clearings [data-tone=light] { background: #fff; }
-
-[data-tone=light] { color: #000; }
-[data-tone=dark] { color: #fff; }
-/* Without the script, sections still get their own ground. */
-html:not(.globe-on) [data-tone=dark] { background: #000; }
+.clearings div { position: absolute; background: #00000000; }
 
 /* Opening: the name, then a stretch of page with nothing but the globe. */
 .hero { height: 230vh; padding: 0 var(--side); }
