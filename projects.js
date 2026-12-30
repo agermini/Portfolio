@@ -7,7 +7,20 @@
 
   Add or delete blocks to change how many slots there are.
   "poster" is optional: an image to show before the video plays.
+
+  "downloads" is optional: leave it out and no links show. For each link, give
+  the words to show and the file's address (a file in this site, or a full web address):
+    downloads: [{ label: "Download for Windows", file: "Project Downloads/My-Game.zip" }]
 */
 window.PROJECTS = [
-  { title: "Project one", text: "A line or two on what this was and what you did.", video: "videos/project-1.mp4", poster: "" },
+  {
+    title: "Sonic Unity Project",
+    text: "This is a prototype for a 3D sonic game made in unity. Try it for yourself!",
+    video: "videos/project-1.mp4",
+    poster: "",
+    downloads: [
+      { label: "Download for Windows", file: "Project Downloads/Sonic-Movement-Windows-x64.zip" },
+      { label: "Download for Mac", file: "Project Downloads/Sonic-Movement-macOS-Universal.zip" },
+    ],
+  },
 ];

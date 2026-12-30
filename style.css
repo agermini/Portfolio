@@ -46,6 +46,8 @@ h1 { font-size: clamp(3.4rem, 11.5vw, 11.5rem); font-weight: 600; line-height: 0
 h3 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
 .year { line-height: 1.9rem; }
 .caption p { grid-column: 1; max-width: 46ch; }
+.downloads { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 32px; }
+.downloads a { padding: 10px 0; }
 
 /* Contact */
 .contact { min-height: 100vh; padding: 16vh var(--side) 28px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }

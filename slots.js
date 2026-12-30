@@ -49,6 +49,17 @@
     for (const n of [title, year, text]) n.dataset.clear = "";
     const caption = el("div", "caption");
     caption.append(title, year, text);
+    if (p.downloads?.length) {
+      const downloads = el("div", "downloads");
+      for (const d of p.downloads) {
+        const link = el("a", "", d.label);
+        link.href = d.file;
+        link.download = "";
+        link.dataset.clear = "";
+        downloads.append(link);
+      }
+      caption.append(downloads);
+    }
     slot.append(frame, caption);
     document.getElementById("slots").append(slot);
   });
