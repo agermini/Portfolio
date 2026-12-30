@@ -14,6 +14,11 @@
 
   const canvas = document.getElementById("globe");
   const ctx = canvas.getContext("2d");
+  // Holds the plain boxes behind the text. They are page elements, so they scroll exactly with it.
+  const clearings = document.createElement("div");
+  clearings.className = "clearings";
+  clearings.setAttribute("aria-hidden", "true");
+  canvas.after(clearings);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const RAD = Math.PI / 180;
   const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -45,7 +50,7 @@
 
   /* ---- Page measurements, refreshed whenever the layout changes ---- */
   let W, H, cw, ch, cols, rows, cells;
-  let lightBands = [], clearings = [], workTop = 1, contactTop = 1, contactH = 1, pageEnd = 1;
+  let lightBands = [], workTop = 1, contactTop = 1, contactH = 1, pageEnd = 1;
 
   function measure() {
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -61,13 +66,13 @@
 
     const y0 = scrollY;
     const box = (el) => { const r = el.getBoundingClientRect(); return [r.top + y0, r.bottom + y0]; };
-    lightBands = [...document.querySelectorAll("[data-tone=light]")].map(box);
+    lightBands = [...document.querySelectorAll("body > [data-tone=light]")].map(box);
     [workTop] = box(document.getElementById("work"));
     const [ct, cb] = box(document.getElementById("contact"));
     contactTop = ct; contactH = cb - ct; pageEnd = cb;
 
-    // Text knocks the characters out behind each of its lines, so it stays readable.
-    clearings = [];
+    // Each line of text gets a plain box that hides the characters behind it, so it stays readable.
+    const boxes = [];
     for (const el of document.querySelectorAll("[data-clear]")) {
       const size = parseFloat(getComputedStyle(el).fontSize);
       const range = document.createRange();
@@ -75,9 +80,13 @@
       for (const r of range.getClientRects()) {
         if (!r.width) continue;
         const mid = (r.top + r.bottom) / 2 + y0, half = size * 0.5 + 5;
-        clearings.push([r.left - 10, mid - half, r.right + 10, mid + half]);
+        const div = document.createElement("div");
+        div.dataset.tone = el.closest("[data-tone]").dataset.tone;
+        div.style.cssText = `left:${r.left - 10}px;top:${mid - half}px;width:${r.width + 20}px;height:${half * 2}px`;
+        boxes.push(div);
       }
     }
+    clearings.replaceChildren(...boxes);
     dirty = true;
   }
 
@@ -123,13 +132,6 @@
           if (rim || speckle[i] < 0.12 + light * 0.5) cells[r * cols + c] = light > 0.8 && speckle[i] < 0.2 ? 2 : 1;
         }
       }
-    }
-
-    for (const [l, t, r, btm] of clearings) {
-      if (btm < top || t > top + H) continue;
-      const y1 = Math.max(0, Math.floor((t - top) / ch)), y2 = Math.min(rows, Math.ceil((btm - top) / ch));
-      const x1 = Math.max(0, Math.floor(l / cw)), x2 = Math.min(cols, Math.ceil(r / cw));
-      for (let y = y1; y < y2; y++) cells.fill(0, y * cols + x1, Math.max(y * cols + x1, y * cols + x2));
     }
 
     ctx.globalCompositeOperation = "source-over";

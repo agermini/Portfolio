@@ -10,6 +10,11 @@ a:hover { text-decoration-thickness: 3px; }
 /* The globe sits behind everything and paints both black and white itself. */
 #globe { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
 
+/* Plain boxes between the globe and the text, placed by globe.js. */
+.clearings { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; }
+.clearings div { position: absolute; background: #000; }
+.clearings [data-tone=light] { background: #fff; }
+
 [data-tone=light] { color: #000; }
 [data-tone=dark] { color: #fff; }
 /* Without the script, sections still get their own ground. */
