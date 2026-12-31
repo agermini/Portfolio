@@ -23,4 +23,9 @@ window.PROJECTS = [
       { label: "Download for Mac", file: "Project Downloads/Sonic-Movement-macOS-Universal.zip" },
     ],
   },
+  {
+    title: "Grade Tracker",
+    text: "A grade tracker app, coming soon to the App Store for iPhone, iPad, and Mac as a paid app, and to Windows and the web for free.",
+    image: "images/project-2.png",
+  }
 ];
